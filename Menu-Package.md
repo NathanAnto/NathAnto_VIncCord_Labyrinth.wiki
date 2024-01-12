@@ -119,7 +119,15 @@ This function takes in x and y positions and checks if the click was on the butt
 
 `def clicked(posX: Int, posY: Int): Boolean = posX > x && posX < x + width && posY > y && posY < y + height`
 
+---
+
 Another special thing about this class is it's companion object. The companion is used as a factory to create and keep track of all buttons
+
+```
+object Button {
+  var buttons: List[Button] = List()
+  ...
+```
 
 ### createButton function
 This function creates a button and adds it to a list. The list is used in the menu when there is a click event.

@@ -273,13 +273,7 @@ The first version is the function used by mazes. It takes a passage as a paramet
 ```
 
 With the direction, the function calculates the "rectangle" to draw the passage.
-
-  /**
-   * Draw passage between a cell and
-   * a given direction.
-   * @param startCell cell from which to draw
-   * @param direction direction to draw from startCell
-   */
+```
   private def drawCells(startCell: Cell, direction: String, color: Color): Unit = {
     fg.setColor(color)
 

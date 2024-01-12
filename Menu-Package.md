@@ -116,6 +116,7 @@ The first 3 are straightforward, but the 'runner: Runnable' is what may be a lit
 
 ### clicked function
 This function takes in x and y positions and checks if the click was on the button if yes, it returns true
+
 `def clicked(posX: Int, posY: Int): Boolean = posX > x && posX < x + width && posY > y && posY < y + height`
 
 Another special thing about this class is it's companion object. The companion is used as a factory to create and keep track of all buttons

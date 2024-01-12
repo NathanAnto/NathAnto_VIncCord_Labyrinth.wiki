@@ -11,6 +11,54 @@ These classes handle the Main menu of the game, text and buttons events
 
 The menu class is what creates the main menu window. It is where we add information to the window thanks to the other classes. The click events are handled with the FunGraphics library.
 
+On instantiation, the class creates a FunGraphics window and a menuDrawer instance, to then create the menu for the game
+```
+class Menu {
+  val fg = new FunGraphics(300, 300, "Menu")
+  private val md = new MenuDrawer(fg)
+
+  md.drawTitle(20, 30, "Maze generation")
+  md.drawButton(Button.createButton(20, 40, "Prims", new Prims.Runner(Mode.GENERATION)))
+  md.drawButton(Button.createButton(100, 40, "DFS", new dfs.Runner(Mode.GENERATION)))
+  md.drawButton(Button.createButton(180, 40, "Kruskal", new kruskal.Runner(Mode.GENERATION)))
+
+  md.drawTitle(20, 100, "Maze game")
+  md.drawButton(Button.createButton(20, 110, "Prims", new Prims.Runner(Mode.GAME)))
+  md.drawButton(Button.createButton(100, 110, "DFS", new dfs.Runner(Mode.GAME)))
+  md.drawButton(Button.createButton(180, 110, "Kruskal", new kruskal.Runner(Mode.GAME)))
+
+  md.drawTitle(20, 170, "Controls")
+  md.drawText(20, 190, "MOVE: W,A,S,D")
+  md.drawText(20, 210, "SHOW RESOLUTION: R")
+  ...
+```
+
+Which gives the following result:
+
+![image](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/assets/47625153/4e6dbd59-9993-4837-96b1-56b96c01dddc)
+
+Then for the click events, it checks if the button was clicked, if yes it [launches the runner](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/Menu-Package#launch-function)
+
+```
+  ...
+  fg.addMouseListener(new MouseAdapter() {
+    override def mouseClicked(event: MouseEvent): Unit = {
+      // Get the mouse position from the event
+      val posX = event.getX
+      val posY = event.getY
+
+      println(s"Mouse position $posX - $posY")
+
+      for(btn <- Button.buttons) {
+        if(btn.clicked(posX, posY)) {
+          btn.launch()
+        }
+      }
+    }
+  })
+```
+
+
 ## [MenuDrawer](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/blob/master/src/main/scala/menu/MenuDrawer.scala)
 
 The MenuDrawer class is what actually draws/creates the text and buttons for the Menu
@@ -36,7 +84,7 @@ This function takes x and y coordinates and a string, then draws it with the def
 
 ### drawButton function
 
-This function takes a [Button](), and draws it with its position and text into a grey rectangle.
+This function takes a [Button](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/Menu-Package#button), and draws it with its position and text into a grey rectangle.
 ```
   def drawButton(btn: Button): Unit = {
     fg.setColor(Color.LIGHT_GRAY)
@@ -45,6 +93,7 @@ This function takes a [Button](), and draws it with its position and text into a
     fg.drawString(btn.x+10, btn.y+15, btn.text)
   }
 ```
+
 
 ## [Button](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/blob/master/src/main/scala/menu/Button.scala)
 
@@ -56,7 +105,7 @@ The width and height atributes are for the size of the button.
 When creating a button you must give certain values as: `class Button(var x: Int, var y: Int, var text: String, runner: Runnable) ...`
 The first 3 are straightforward, but the 'runner: Runnable' is what may be a little confusing. The Runnable is a class that will be executed by a thread. But all you need to know is that when the button is clicked the 'launch' function will be executed and will start a new Thread with the giver Runnable:
 
-### launch funtion
+### launch function
 ```
   def launch(): Unit = {
     val th = new Thread(runner)

@@ -1,9 +1,9 @@
 # Menu package
 
 This package is composed of 3 classes
- - Menu
- - MenuDrawer
- - Button
+ - [Menu](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/Menu-Package#menu)
+ - [MenuDrawer](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/Menu-Package#menudrawer)
+ - [Button](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/Menu-Package#button)
 
 These classes handle the Main menu of the game, text and buttons events
 

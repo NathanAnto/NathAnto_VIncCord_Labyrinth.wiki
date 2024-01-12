@@ -167,7 +167,7 @@ The mazes setup function.
 
 ### createCells function
 
-Creates all the cells in the maze with the createCells function. Once all cells are created, then each cells neigbours are generated in the [findNeighbours function]()
+Creates all the cells in the maze with the createCells function. Once all cells are created, then each cells neigbours are generated in the [findNeighbours function](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#findneighbours-function)
 ```
   protected def createCells(): Unit = {
     // Get all cells
@@ -179,10 +179,138 @@ Creates all the cells in the maze with the createCells function. Once all cells 
   }
 ```
 
+### isInDimensions function
 
+Checks if the coordinates are in the mazes dimensions. Used in the [getCell function](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#getcell-function)
+```
+  private def isInDimensions(x:Int, y:Int): Boolean =
+    x < dimensions && x >= 0 &&
+    y < dimensions && y >= 0
+```
+
+### getCell function
+
+Gets a cell by its x and y coordinates
+```
+  def getCell(x: Int, y: Int): Cell = {
+    if (isInDimensions(x, y)) {
+      return cells.find(c => c.x == x && c.y == y).get
+    }
+    null
+  }
+```
+
+### addUsablePassage function
+
+Adds a usable Passage to a Set.
+```
+  def addUsedPassage(passage: Passage): Unit = {
+    usablePassages += passage
+  }
+```
 
 
 ## MazeDrawer
+
+The MazeDrawer class handles the FunGraphics window for the maze and draws the maze during it's generation. Its constructor takes the window size, the windows name and the maze it will draw.
+
+Then creates the window and defines some attributes
+ - ratio: The ratio will be used draw a cell based on it's cell position in the maze
+ - WALLSIZE: The size of the walls between cells
+
+```
+class MazeDrawer(size: Int, name: String, val maze: Maze) {
+
+  val fg = new FunGraphics(size, size, name)
+  private val RATIO = size/maze.dimensions
+  private val WALLSIZE = math.max(1, math.min(ratio/2, ratio - 1))
+  ...
+```
+
+### getRealValue function
+
+Returns the position in the window based on the value 'v'
+`private def getRealValue(v: Int): Int = v * RATIO + WALLSIZE/2`
+ 
+### drawCell function
+
+These methods just draw a given cell. By default the color is white
+
+```
+  def drawCell(cell: Cell, color: Color = Color.white): Unit = {
+    val x = getRealValue(cell.x)
+    val y = getRealValue(cell.y)
+    fg.setColor(color)
+    fg.drawFillRect(x, y, RATIO-WALLSIZE, RATIO-WALLSIZE)
+  }
+```
+
+### drawCells function
+
+This is an overloaded function ([Method overloading](https://www.geeksforgeeks.org/method-overloading-in-scala/)). This function is used to draw passages to create the paths in the maze.
+
+The first version is the function used by mazes. It takes a passage as a parameter and based on the position of the destination cell, it calls the other overloaded method drawCells, but this time says what [Direction](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#direction) to draw.
+
+```
+  def drawCells(p: Passage, color: Color = Color.white): Unit = {
+    val startCell = p.cells.toIndexedSeq(0)
+    val endCell = p.cells.toIndexedSeq(1)
+
+    if (startCell.x < endCell.x) {
+      maze.addUsedPassage(Passage(Set(endCell, startCell)))
+      drawCells(startCell, Direction.LEFT, color)
+    } else if (startCell.x > endCell.x) {
+      maze.addUsedPassage(Passage(Set(endCell, startCell)))
+      drawCells(endCell, Direction.RIGHT, color)
+    } else if (startCell.y < endCell.y) {
+      maze.addUsedPassage(Passage(Set(endCell, startCell)))
+      drawCells(startCell, Direction.UP, color)
+    } else if (startCell.y > endCell.y) {
+      maze.addUsedPassage(Passage(Set(endCell, startCell)))
+      drawCells(endCell, Direction.DOWN, color)
+    }
+  }
+```
+
+With the direction, the function calculates the "rectangle" to draw the passage.
+
+  /**
+   * Draw passage between a cell and
+   * a given direction.
+   * @param startCell cell from which to draw
+   * @param direction direction to draw from startCell
+   */
+  private def drawCells(startCell: Cell, direction: String, color: Color): Unit = {
+    fg.setColor(color)
+
+    val x: Int = getRealValue(startCell.x)
+    val y: Int = getRealValue(startCell.y)
+
+    direction match {
+      case Direction.LEFT =>  fg.drawFillRect(x, y, RATIO * 2 - WALLSIZE, RATIO - WALLSIZE)
+      case Direction.RIGHT => fg.drawFillRect(x, y, RATIO * 2 - WALLSIZE, RATIO - WALLSIZE)
+      case Direction.UP =>    fg.drawFillRect(x, y, RATIO - WALLSIZE, RATIO * 2 - WALLSIZE)
+      case Direction.DOWN =>  fg.drawFillRect(x, y, RATIO - WALLSIZE, RATIO * 2 - WALLSIZE)
+      case _ => println(s"NOT A VALID DIRECTION! '$direction'")
+    }
+  }
+```
+
+### drawPlayer function
+
+Draws the over the players old position if a direction is passed, otherwise draws the players current position
+```
+  def drawPlayer(cell: Cell, direction: String = "None"): Unit = {
+    direction match {
+      case Direction.LEFT => drawCell(maze.getCell(cell.x+1,cell.y), Color.white)
+      case Direction.RIGHT => drawCell(maze.getCell(cell.x-1,cell.y), Color.white)
+      case Direction.UP => drawCell(maze.getCell(cell.x,cell.y+1), Color.white)
+      case Direction.DOWN => drawCell(maze.getCell(cell.x,cell.y-1), Color.white)
+      case _ => drawCell(cell, Color.blue)
+    }
+  }
+```
+
 
 
 ## Mode

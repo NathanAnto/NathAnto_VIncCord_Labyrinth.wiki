@@ -119,10 +119,10 @@ We then use a FunGraphics KeyManager to handle keyboard events. For example, if 
 fg.setKeyManager(new KeyAdapter() { // Will be called when a key has been pressed
     override def keyPressed(e: KeyEvent): Unit = {
       if (e.getKeyCode == KeyEvent.VK_W) {
-        if(maze.usablePassages.contains(Passage(Set(
+        if(maze.getUsablePassages.contains(maze.getUsablePassage(
           maze.getCell(playerX, playerY),
           maze.getCell(playerX, playerY-1)
-        )))) {
+        ))) {
           playerY -= 1
           mazeDrawer.drawPlayer(maze.getCell(playerX, playerY), Direction.UP)
         }
@@ -150,7 +150,7 @@ The maze classes handles all the cells and passages. The cells variable is a Set
 class Maze(val dimensions: Int = 5) {
 
   protected var cells: Set[Cell] = Set()
-  var usablePassages: Set[Passage] = Set()
+  private var usablePassages: Set[Passage] = Set()
   ...
 ```
 
@@ -202,10 +202,24 @@ Gets a cell by its x and y coordinates
 
 ### addUsablePassage function
 
-Adds a usable Passage to a Set.
+Adds a usable Passage to a Set if it isn't created yet
 ```
-  def addUsedPassage(passage: Passage): Unit = {
-    usablePassages += passage
+  def addUsablePassage(startCell: Cell, endCell: Cell): Unit = {
+    if(getUsablePassage(startCell, endCell) == null)
+      usablePassages += new Passage(startCell, endCell)
+  }
+```
+
+### getUsablePassage function
+
+Returns a usable passage based on 2 cells
+```
+  def getUsablePassage(startCell: Cell, endCell: Cell): Passage = {
+    usablePassages.foreach(p => {
+      if(p.cells.contains(startCell) && p.cells.contains(endCell))
+        return p
+    })
+    null
   }
 ```
 
@@ -252,21 +266,21 @@ This is an overloaded function ([Method overloading](https://www.geeksforgeeks.o
 The first version is the function used by mazes. It takes a passage as a parameter and based on the position of the destination cell, it calls the other overloaded method drawCells, but this time says what [Direction](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#direction) to draw.
 
 ```
-  def drawCells(p: Passage, color: Color = Color.white): Unit = {
-    val startCell = p.cells.toIndexedSeq(0)
-    val endCell = p.cells.toIndexedSeq(1)
+  def drawCells(cells: Array[Cell], color: Color = Color.white): Unit = {
+    val startCell = cells(0)
+    val endCell = cells(1)
 
     if (startCell.x < endCell.x) {
-      maze.addUsedPassage(Passage(Set(endCell, startCell)))
+      maze.addUsablePassage(startCell, endCell)
       drawCells(startCell, Direction.LEFT, color)
     } else if (startCell.x > endCell.x) {
-      maze.addUsedPassage(Passage(Set(endCell, startCell)))
+      maze.addUsablePassage(startCell, endCell)
       drawCells(endCell, Direction.RIGHT, color)
     } else if (startCell.y < endCell.y) {
-      maze.addUsedPassage(Passage(Set(endCell, startCell)))
+      maze.addUsablePassage(startCell, endCell)
       drawCells(startCell, Direction.UP, color)
     } else if (startCell.y > endCell.y) {
-      maze.addUsedPassage(Passage(Set(endCell, startCell)))
+      maze.addUsablePassage(startCell, endCell)
       drawCells(endCell, Direction.DOWN, color)
     }
   }
@@ -309,10 +323,66 @@ Draws the over the players old position if a direction is passed, otherwise draw
 
 ## Mode
 
+This object is very similar to [Direction](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#direction) as it's an onbject with strings to avoid typos. 
+
+```
+object Mode {
+  val GENERATION = "GENERATION"
+  val GAME = "GAME"
+}
+```
+
+This object is used to say what in what mode the maze should be handled
+### Generation
+Demonstrates how the algorithm works by slowly showing every step of the generation.
+
+### Game
+Maze doesn't slowly generate and can be played by the player. If the player can't find the end, they can ask for the [Resolution](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#resolution) which will show the path from start to finish
 
 ## Passage
+
+The Passage class is used to define a passage bwtween two neighbouring cells. It is useful for the [Kruskal]() Algorithm and also reused for the [Game](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#game) and the [Resolution](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#resolution)
+
+```
+class Passage(startCell: Cell, endCell: Cell) {
+  val cells: Array[Cell] = Array(startCell, endCell)
+}
+```
 
 
 ## Resolution
 
+This class is what uses the [A* pathfinding algorithm](https://youtu.be/-L-WgKMFuhE?si=N1grkjwtAUHcsmh6) to find the shortest path from the starting cell to the ending cell. It has 2 main functions:
+
+### aStar function
+
+I'd rather not explain the algorithm myself, so you can watch the video linked above ^
+
+### reconstructPath function
+
+This function starts from the endCell and ends at the startCell, then draws the shortest path with the pre-calculated cells.
+
+To understand why the function is like this, you must first understand the algorithm.
+
+```
+  private def reconstructPath(startCell: Cell, endCell: Cell): Unit = {
+    var cellsToEnd: IndexedSeq[Cell] = IndexedSeq()
+    var nextParent: Cell = endCell
+
+    while(true) {
+      // add to start of list
+      cellsToEnd = nextParent +: cellsToEnd
+
+      nextParent = nextParent.parent
+
+      if(nextParent == startCell) {
+        for(c <- cellsToEnd) {
+          Thread.sleep(50)
+          mazeDrawer.drawCells(Array(c.parent, c), Color.magenta)
+        }
+        return
+      }
+    }
+  }
+```
 

@@ -1,5 +1,3 @@
-# Menu package
-
 This package is composed of 3 classes
  - [Menu](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/Menu-Package#menu)
  - [MenuDrawer](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/Menu-Package#menudrawer)

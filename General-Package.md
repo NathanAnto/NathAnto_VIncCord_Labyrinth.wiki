@@ -132,7 +132,7 @@ fg.setKeyManager(new KeyAdapter() { // Will be called when a key has been presse
 
 We repeat this method for the 'a','s' and 'd' keys
 
-Another key event is the maze resolution, this calls the [A* resolution function]()
+Another key event is the maze resolution, this calls the [A* resolution function](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#astar-function)
 
 ```   ...
       if (e.getKeyCode == KeyEvent.VK_R) {
@@ -341,7 +341,7 @@ Maze doesn't slowly generate and can be played by the player. If the player can'
 
 ## Passage
 
-The Passage class is used to define a passage bwtween two neighbouring cells. It is useful for the [Kruskal]() Algorithm and also reused for the [Game](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#game) and the [Resolution](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#resolution)
+The Passage class is used to define a passage bwtween two neighbouring cells. It is useful for the [Kruskal](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/Algorithms#kruskal) Algorithm and also reused for the [Game](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#game) and the [Resolution](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#resolution)
 
 ```
 class Passage(startCell: Cell, endCell: Cell) {
@@ -352,11 +352,11 @@ class Passage(startCell: Cell, endCell: Cell) {
 
 ## Resolution
 
-This class is what uses the [A* pathfinding algorithm](https://youtu.be/-L-WgKMFuhE?si=N1grkjwtAUHcsmh6) to find the shortest path from the starting cell to the ending cell. It has 2 main functions:
+This class is what uses the [A* pathfinding algorithm](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/Algorithms#a) to find the shortest path from the starting cell to the ending cell. It has 2 main functions:
 
 ### aStar function
 
-I'd rather not explain the algorithm myself, so you can watch the video linked above ^
+I'd rather not explain the algorithm myself, so you can watch the video linked ^
 
 ### reconstructPath function
 

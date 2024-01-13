@@ -21,7 +21,7 @@ The cell is the most used class as it is needed for almost every operation in th
 
 A cell posesses multiple attributes.
  - x, y:  position in maze (Constructor)
- - neighbours: a [Set]() of all cells surrounding this cell
+ - neighbours: a [Set](https://www.tutorialspoint.com/scala/scala_sets.htm) of all cells surrounding this cell
  - g,h,f,parent: parameters for the A* pathfinding algorithm (more details in [Resolution](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#resolution)
 
 

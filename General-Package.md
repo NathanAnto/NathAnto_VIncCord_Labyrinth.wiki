@@ -40,7 +40,7 @@ class Cell(val x: Int, val y: Int) {
 
 ### findNeighbours function
 
-This function is used to find all adjacent cells to this cell. It used a random sequence from 0 to 3 to add the neighbours in a set in a random order, this is for the maze algorithms to have some randomness in there generation. If the cell is null (Out of bounds), it is ignored.
+This function is used to find all adjacent cells to this cell. It uses a random sequence from 0 to 3 to add the neighbours in a set in a random order, this is for the maze algorithms to have some randomness in there generation. If the cell is null (Out of bounds), it is ignored.
 
 ```
   def findNeighbours(maze: Maze): Unit = {
@@ -99,11 +99,16 @@ The game class is used to handle the maze game. When instantiated it sets up the
 ```
 class Game(maze: Maze, mazeDrawer: MazeDrawer) {
   val fg: FunGraphics = mazeDrawer.fg
-
+  val res = new Resolution(maze, mazeDrawer)
   val startCell: Cell = maze.getCell(0,0)
   val endCell: Cell = maze.getCell(maze.dimensions-1, maze.dimensions-1)
 
-  val res = new Resolution(maze, mazeDrawer)
+  // launch song
+  private val music: AudioPlayer = new AudioPlayer("general/buckshotost.wav")
+  private val winSound: AudioPlayer = new AudioPlayer("general/win.wav")
+  music.play()
+
+  private var playSound = false
 
   private var playerX: Int = startCell.x
   private var playerY: Int = startCell.y
@@ -140,6 +145,29 @@ Another key event is the maze resolution, this calls the [A* resolution function
       }
       ...
 ```
+
+Then, when the player reaches the end cell, a win image appears and plays a congratulating sound.
+```
+      if(playerX == endCell.x && playerY == endCell.y && !playSound){
+        music.stop()
+
+        println("YOU WIN!!")
+        playSound = true
+
+        val relativeBatchFilePath = "src/main/scala/general/volume.bat"
+        val batchFilePath = new File(relativeBatchFilePath).getAbsolutePath
+
+        val processBuilder = Process(Seq("cmd", "/c", batchFilePath))
+
+        val process = processBuilder.run()
+        val exitCode = process.exitValue()
+        mazeDrawer.winImage()
+
+        winSound.play()
+      }
+```
+
+Find the [winImage function](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#winimage-function) in [MazeDrawer](https://github.com/NathanAnto/NathAnto_VIncCord_Labyrinth/wiki/General-Package#mazedrawer)
 
 
 ## Maze
@@ -300,6 +328,26 @@ With the direction, the function calculates the "rectangle" to draw the passage.
       case Direction.UP =>    fg.drawFillRect(x, y, RATIO - WALLSIZE, RATIO * 2 - WALLSIZE)
       case Direction.DOWN =>  fg.drawFillRect(x, y, RATIO - WALLSIZE, RATIO * 2 - WALLSIZE)
       case _ => println(s"NOT A VALID DIRECTION! '$direction'")
+    }
+  }
+```
+
+### winImage function
+
+Draws an image to maze window to congratulate the player
+```
+  def winImage(): Unit = {
+    // Image should be in /src/res/ directory for this example to work
+    val bm = new GraphicsBitmap("/res/img/mandrill.jpg")
+    val scale = 1
+    var angle = 0
+    var offset = 0.01
+    fg.frontBuffer.synchronized {
+      fg.clear(Color.white)
+      val x = fg.getFrameWidth / 2
+      val y = fg.getFrameHeight / 2 - 25
+      // Coordinates X and Y are where to draw the center of the image
+      fg.drawTransformedPicture(x, y, angle, scale, bm)
     }
   }
 ```
